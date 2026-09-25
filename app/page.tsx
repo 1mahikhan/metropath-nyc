@@ -6,24 +6,44 @@ import RouteCard from "@/components/RouteCard"
 export default function Home() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [showRoute, setShowRoute] = useState(false);
   const [error, setError] = useState("")
-
-  function handFindRoute(){
+  const [route, setRoute] = useState(null);
+  async function handleFindRoute(){
     if (from === "" || to === "") {
       setError("Please enter both locations.");
-      setShowRoute(false);
+      setRoute(null);
       return;
   }
     console.log("From:", from);
     console.log("To:", to);
     setError("");
-    setShowRoute(true);
+    const response = await fetch("/api/routes");
+    const data = await response.json();
+    setRoute(data);
     
   } 
 
   const fakeRoute = {
-    duration: 47
+    duration: 47,
+    steps: [{
+      mode : "walk",
+      duration: 5
+    },
+    {
+    mode: "subway",
+    line: "F",
+    duration: 18  
+    },
+    {
+      mode: "bus",
+      line: "Q25",
+      duration: 16
+    },
+    {
+      mode: "walk",
+      duration: 8
+    }
+  ]
   };
 
 
@@ -49,7 +69,7 @@ export default function Home() {
       placeholder="Enter starting location"
       value={from}
       onChange={(event) => setFrom(event.target.value)}
-      className="w-full border border-gray-300 rounded-lg px-4 py-3"
+      className="w-full border border-black text-black font-bold rounded-lg px-4 py-3"
         />
       </div>
 
@@ -60,33 +80,20 @@ export default function Home() {
           placeholder="Enter destination"
           value={to}
           onChange={(event) => setTo(event.target.value)}
-          className="w-full border border-gray-300 rounded-lg px-4 py-3"
+          className="w-full border border-black text-black font-bold rounded-lg px-4 py-3"
         />
       </div>
 
-      <button onClick={handFindRoute}
+      <button onClick={handleFindRoute}
       className="w-full bg-blue-600 text-white hover:bg-blue-700 cursor-pointer font-medium py-3 rounded-lg">
         Find Route
       </button>
-      {showRoute && <RouteCard duration={fakeRoute.duration} />}
+      {route && <RouteCard duration={route.duration}
+      steps={route.steps}
+      />}
       {error && <p className="mt-4 text-sm text-red-600">
         {error}
         </p>}
-      {showRoute && (
-  <div className="mt-5 border border-grey-200 rounded-x1 p-6">
-
-    <p className="text-2xl font-bold mt-2 mb-5">
-      47 minutes
-      </p>
-
-    <div className = "space-y-3" >
-    <p>🚶 Walk - 5 minutes</p>
-    <p>🚇 F Train - 18 minutes</p>
-    <p>🚌 Q25 - 16 minutes</p>
-    <p>🚶 Walk - 8 minutes</p>
-    </div>
-  </div>
-)}
   </div>
     </main>
   );
