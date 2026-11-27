@@ -1,100 +1,64 @@
 "use client";
 
 import { useState } from "react";
-import RouteCard from "@/components/RouteCard"
+import RouteCard from "@/components/RouteCard";
+import StationPicker, { type StationOption } from "@/components/StationPicker";
+import type { Trip } from "@/lib/planTrip";
 
 export default function Home() {
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [error, setError] = useState("")
-  const [route, setRoute] = useState(null);
-  async function handleFindRoute(){
-    if (from === "" || to === "") {
-      setError("Please enter both locations.");
-      setRoute(null);
+  const [from, setFrom] = useState<StationOption | null>(null);
+  const [to, setTo] = useState<StationOption | null>(null);
+  const [error, setError] = useState("");
+  const [trip, setTrip] = useState<Trip | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function handleFindRoute() {
+    if (!from || !to) {
+      setError("Pick a station from the list for both From and To.");
+      setTrip(null);
       return;
-  }
-    console.log("From:", from);
-    console.log("To:", to);
-    setError("");
-    const response = await fetch("/api/routes");
-    const data = await response.json();
-    setRoute(data);
-    
-  } 
-
-  const fakeRoute = {
-    duration: 47,
-    steps: [{
-      mode : "walk",
-      duration: 5
-    },
-    {
-    mode: "subway",
-    line: "F",
-    duration: 18  
-    },
-    {
-      mode: "bus",
-      line: "Q25",
-      duration: 16
-    },
-    {
-      mode: "walk",
-      duration: 8
     }
-  ]
-  };
 
+    setError("");
+    setIsLoading(true);
+    try {
+      const params = new URLSearchParams({ from: from.id, to: to.id });
+      const response = await fetch("/api/routes?" + params.toString());
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error);
+        setTrip(null);
+        return;
+      }
+      setTrip(data);
+    } catch {
+      setError("Couldn't reach the server. Check your connection and try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   return (
     <main className="min-h-screen bg-gray-100 flex justify-center p-6">
-        <div className="w-full max-w-xl bg-white rounded-xl p-8">
+      <div className="w-full max-w-xl bg-white rounded-xl p-8">
+        <h1 className="text-3xl font-bold text-gray-900">MetroPath NYC</h1>
+        <p className="text-gray-600 mt-2 mb-8">The fastest subway route between any two stations.</p>
 
-      <h1 className="text-3xl font-bold text-gray-900">
-        NYC Student Commute Planner</h1>
-      <p className="text-gray-600 mt-2 mb-8">Plan your commute around NYC.</p>
+        <StationPicker label="From" placeholder="Start typing a station" value={from} onChange={setFrom} />
+        <StationPicker label="To" placeholder="Start typing a station" value={to} onChange={setTo} />
 
-      <div className="mb-5">
-        <label
-    htmlFor="from"
-    className="block text-sm font-medium text-gray-700 mb-2"
-    >
-      From
-    </label>
+        <button
+          onClick={handleFindRoute}
+          disabled={isLoading}
+          className="w-full bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer font-medium py-3 rounded-lg"
+        >
+          {isLoading ? "Finding route…" : "Find Route"}
+        </button>
 
-    <input
-      id="from"
-      type="text"
-      placeholder="Enter starting location"
-      value={from}
-      onChange={(event) => setFrom(event.target.value)}
-      className="w-full border border-black text-black font-bold rounded-lg px-4 py-3"
-        />
+        {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+        {trip && <RouteCard trip={trip} />}
       </div>
-
-      <div>
-        <label htmlFor="to" className="block text-sm font-medium text-gray-700 mb-2">To: </label>
-        <input
-          type="text"
-          placeholder="Enter destination"
-          value={to}
-          onChange={(event) => setTo(event.target.value)}
-          className="w-full border border-black text-black font-bold rounded-lg px-4 py-3"
-        />
-      </div>
-
-      <button onClick={handleFindRoute}
-      className="w-full bg-blue-600 text-white hover:bg-blue-700 cursor-pointer font-medium py-3 rounded-lg">
-        Find Route
-      </button>
-      {route && <RouteCard duration={route.duration}
-      steps={route.steps}
-      />}
-      {error && <p className="mt-4 text-sm text-red-600">
-        {error}
-        </p>}
-  </div>
     </main>
   );
 }
