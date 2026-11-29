@@ -14,6 +14,16 @@ describe("planTrip", () => {
     expect(result.trip.totalMinutes).toBeLessThan(40);
   });
 
+  it("gives the station and direction to board each train", () => {
+    const result = planTrip("127", "120"); // Times Sq-42 St to 96 St, uptown
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const firstLeg = result.trip.legs.find((leg) => leg.mode === "subway");
+    expect(firstLeg?.boardAt).toBe("127");
+    expect(firstLeg?.direction).toBe("N");
+  });
+
   it("plans a trip that needs a transfer", () => {
     const result = planTrip("101", "R16"); // Van Cortlandt Park-242 St to Times Sq (N/Q/R/W)
     expect(result.ok).toBe(true);

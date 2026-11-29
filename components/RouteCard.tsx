@@ -1,3 +1,4 @@
+import LiveArrivals from "@/components/LiveArrivals";
 import type { Trip } from "@/lib/planTrip";
 
 export default function RouteCard({ trip }: { trip: Trip }) {
@@ -39,6 +40,9 @@ export default function RouteCard({ trip }: { trip: Trip }) {
                 {leg.rideMinutes} min
                 {leg.waitMinutes > 0 && ` · about ${leg.waitMinutes} min wait`}
               </p>
+              {leg.mode === "subway" && leg.line && leg.direction && (
+                <LiveArrivals route={leg.line} station={leg.boardAt} direction={leg.direction} />
+              )}
             </div>
           </li>
         ))}

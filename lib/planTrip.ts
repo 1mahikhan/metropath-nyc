@@ -2,11 +2,12 @@ import subwayJson from "@/data/subway.json";
 import { buildGraph } from "@/lib/router/buildGraph";
 import { findRoute } from "@/lib/router/findRoute";
 import { groupIntoLegs } from "@/lib/router/legs";
-import { WALK, type SubwayData } from "@/lib/router/types";
+import { WALK, type Leg, type Step, type SubwayData } from "@/lib/router/types";
 
 const subway = subwayJson as SubwayData;
 const graph = buildGraph(subway);
 const stationsById = new Map(subway.stations.map((station) => [station.id, station]));
+const directionByEdge = new Map(subway.edges.map((edge) => [`${edge.route}|${edge.from}|${edge.to}`, edge.direction]));
 
 // if you show up at a random time you wait about half the time between trains
 function expectedWaitSeconds(route: string): number {
@@ -16,6 +17,8 @@ function expectedWaitSeconds(route: string): number {
 export interface TripLeg {
   mode: "subway" | "walk";
   line: string | null;
+  boardAt: string;
+  direction: string | null;
   lineColor: string | null;
   lineTextColor: string | null;
   from: string;
@@ -38,6 +41,12 @@ export type PlanResult =
 
 const toMinutes = (seconds: number) => Math.round(seconds / 60);
 
+function legDirection(steps: Step[], leg: Leg): string | null {
+  const firstStep = steps.find((step) => step.from === leg.fromId && step.edge.route === leg.route);
+  if (!firstStep) return null;
+  return directionByEdge.get(`${leg.route}|${firstStep.from}|${firstStep.edge.to}`) ?? null;
+}
+
 export function planTrip(fromId: string, toId: string): PlanResult {
   const fromStation = stationsById.get(fromId);
   const toStation = stationsById.get(toId);
@@ -52,6 +61,8 @@ export function planTrip(fromId: string, toId: string): PlanResult {
     return {
       mode: leg.route === WALK ? "walk" : "subway",
       line: leg.route === WALK ? null : leg.route,
+      boardAt: leg.fromId,
+      direction: leg.route === WALK ? null : legDirection(route.steps, leg),
       lineColor: line?.color ?? null,
       lineTextColor: line?.textColor ?? null,
       from: stationsById.get(leg.fromId)?.name ?? leg.fromId,
