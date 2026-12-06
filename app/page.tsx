@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import AccountPanel from "@/components/AccountPanel";
 import RouteCard from "@/components/RouteCard";
 import StationPicker, { type StationOption } from "@/components/StationPicker";
 import type { Trip } from "@/lib/planTrip";
@@ -44,6 +45,8 @@ export default function Home() {
       <div className="w-full max-w-xl bg-white rounded-xl p-8">
         <h1 className="text-3xl font-bold text-gray-900">MetroPath NYC</h1>
         <p className="text-gray-600 mt-2 mb-8">The fastest subway route between any two stations.</p>
+
+        <AccountPanel />
 
         <StationPicker label="From" placeholder="Start typing a station" value={from} onChange={setFrom} />
         <StationPicker label="To" placeholder="Start typing a station" value={to} onChange={setTo} />
