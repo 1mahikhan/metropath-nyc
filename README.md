@@ -46,3 +46,27 @@ To time the arrivals API, start the app with `npm run dev`, then in a second ter
 ```bash
 npm run time:arrivals
 ```
+
+## Accounts and saved trips
+
+Sign up or log in with an email and password (Better Auth), then press **Save this trip** under a
+planned route. Saved trips are listed under the planner; clicking one fills in both stations and
+plans the route again. A trip also lives in the URL (`/?from=127&to=120`), so it can be bookmarked.
+
+Accounts and saved trips are stored in Postgres through Prisma. A free [Neon](https://neon.tech)
+database works. Set these in `.env` (see `.env.example`):
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Neon connection string (Dashboard > Connect) |
+| `BETTER_AUTH_SECRET` | Any long random string |
+| `BETTER_AUTH_URL` | `http://localhost:3000` locally, your site URL when deployed |
+
+Then create the tables once:
+
+```bash
+npm run db:migrate
+```
+
+The saved trips API only returns or deletes the logged-in user's own rows. Someone else's trip
+id gets the same 404 as one that doesn't exist.
