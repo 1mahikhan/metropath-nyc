@@ -3,10 +3,13 @@
 import { useState } from "react";
 import AccountPanel from "@/components/AccountPanel";
 import RouteCard from "@/components/RouteCard";
+import SaveTripButton from "@/components/SaveTripButton";
 import StationPicker, { type StationOption } from "@/components/StationPicker";
+import { authClient } from "@/lib/auth-client";
 import type { Trip } from "@/lib/planTrip";
 
 export default function Home() {
+  const { data: session } = authClient.useSession();
   const [from, setFrom] = useState<StationOption | null>(null);
   const [to, setTo] = useState<StationOption | null>(null);
   const [error, setError] = useState("");
@@ -60,6 +63,7 @@ export default function Home() {
         </button>
 
         {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+        {session && trip && <SaveTripButton key={trip.from.id + "|" + trip.to.id} trip={trip} />}
         {trip && <RouteCard trip={trip} />}
       </div>
     </main>
