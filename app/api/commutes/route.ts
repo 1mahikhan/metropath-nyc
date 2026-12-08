@@ -1,15 +1,15 @@
-import { auth } from "@/lib/auth";
+import { getAuth } from "@/lib/auth";
 import { parseCommuteInput } from "@/lib/commuteInput";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { planTrip } from "@/lib/planTrip";
 
 export async function GET(request: Request) {
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session) {
     return Response.json({ error: "Log in to see your saved trips" }, { status: 401 });
   }
 
-  const commutes = await db.savedCommute.findMany({
+  const commutes = await getDb().savedCommute.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "desc" },
   });
@@ -17,7 +17,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session) {
     return Response.json({ error: "Log in to save trips" }, { status: 401 });
   }
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   }
 
   const { from, to } = result.trip;
-  const commute = await db.savedCommute.create({
+  const commute = await getDb().savedCommute.create({
     data: {
       userId: session.user.id,
       name: name || `${from.name} to ${to.name}`,

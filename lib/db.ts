@@ -1,19 +1,20 @@
 import "server-only";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "@/lib/generated/prisma/client";
+import { requireEnv } from "@/lib/env";
 
 /**
- * One shared database client for the whole server. In development Next.js reloads modules on
- * every edit, so the client is parked on globalThis to avoid opening a new pool each time.
+ * One shared database client for the whole server, created the first time a request needs it so
+ * `next build` works without DATABASE_URL. It is parked on globalThis because Next.js reloads
+ * modules on every edit in development, which would otherwise open a new pool each time.
  */
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-function createClient(): PrismaClient {
-  const adapter = new PrismaNeon({ connectionString: process.env.DATABASE_URL });
-  return new PrismaClient({ adapter });
+export function getDb(): PrismaClient {
+  if (!globalForPrisma.prisma) {
+    const adapter = new PrismaNeon({ connectionString: requireEnv("DATABASE_URL") });
+    globalForPrisma.prisma = new PrismaClient({ adapter });
+  }
+  return globalForPrisma.prisma;
 }
-
-export const db = globalForPrisma.prisma ?? createClient();
-
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
