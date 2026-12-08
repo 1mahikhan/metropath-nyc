@@ -1,72 +1,107 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MetroPath NYC
 
-## Getting Started
+Pick two New York City subway stations and MetroPath finds the fastest route between them, shows
+each train to take and where to transfer, and adds the next real train arrivals from the MTA's
+live feeds. Sign up to save trips you take often and reopen them in one click.
 
-First, run the development server:
+<!-- Screenshot: add docs/screenshot.png and uncomment the line below -->
+<!-- ![MetroPath planning a trip from Van Cortlandt Park to Times Sq](docs/screenshot.png) -->
+
+**Live:** _add the Vercel link here after deploying (see [docs/DEPLOY.md](docs/DEPLOY.md))_
+
+## Features
+
+- Station search as you type, for both ends of the trip
+- Fastest route with every leg: line, direction, stops, ride time and expected wait
+- Live "next trains" for each subway leg from MTA GTFS-Realtime
+- Accounts with email and password, saved trips, and trip links you can bookmark (`/?from=127&to=120`)
+- Loading, empty and error states, and a layout that works at phone width
+- `/api/health` reports whether the database, Redis and MTA feeds are reachable
+
+## Tech stack
+
+| Part | Tools |
+|---|---|
+| App | Next.js (App Router), React, TypeScript, Tailwind CSS |
+| Routing | My own Dijkstra search over a graph built from the MTA static GTFS schedule |
+| Live data | MTA GTFS-Realtime feeds (protobuf), decoded with `gtfs-realtime-bindings` |
+| Cache | Upstash Redis, with an in-memory fallback |
+| Accounts | Better Auth, Prisma, Neon Postgres |
+| Tests | Vitest |
+| Hosting | Vercel, Neon and Upstash free tiers |
+
+## How it works
+
+### Routing
+
+`npm run build:data` reads the MTA's static subway schedule (GTFS) and writes `data/subway.json`:
+every station, every ride between two neighboring stops, and the walking transfers between
+stations. A ride's time is the median over all weekday trips, so one slow trip doesn't skew it.
+Each line also gets an average daytime headway (time between trains).
+
+The planner (`lib/router/findRoute.ts`) runs Dijkstra's algorithm with a binary min-heap
+(`lib/router/minHeap.ts`). Each node is a pair of (station, line you're on), not just a station.
+That way boarding a train costs a wait of half the line's headway, and the search can tell
+"stay on the 1" apart from "get off and wait for the 2". The steps are then grouped into legs
+(`lib/router/legs.ts`) for the route card.
+
+### Live arrivals
+
+Each subway leg asks `/api/arrivals` for its line, boarding station and direction. The server
+works out which MTA feed carries that line (`lib/arrivals/feeds.ts`), downloads it, decodes the
+protobuf (`lib/arrivals/parseFeed.ts`) and returns the next three trains in minutes.
+
+### Cache
+
+One MTA feed covers several lines, so many legs read the same feed. The parsed feed is cached
+for 30 seconds under its URL (`lib/cache.ts`), in Upstash Redis when it's configured and in memory
+when it isn't, so most requests skip the download. To see the effect, run the app and time the
+arrivals API yourself:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run time:arrivals   # in a second terminal
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+It prints each of ten requests, then the first (usually a cache miss), the median and the slowest.
+No number is written here on purpose: measure it on your machine or against the live site.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Accounts and saved trips
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Better Auth handles sign up, log in and sessions; Prisma stores users and saved trips in Postgres.
+The saved trips API only reads or deletes the logged-in user's own rows, and someone else's trip
+id gets the same 404 as one that doesn't exist. The database and auth clients are created on the
+first request that needs them, so `npm run build` works without any secrets.
 
-## Learn More
+## Run it locally
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-## Live arrivals
-
-Each subway leg shows the next trains from the MTA GTFS-Realtime feeds (no API key needed).
-Feed snapshots are cached for 30 seconds in Upstash Redis when `UPSTASH_REDIS_REST_URL` and
-`UPSTASH_REDIS_REST_TOKEN` are set in `.env`, and in memory when they aren't.
-
-To time the arrivals API, start the app with `npm run dev`, then in a second terminal run:
+Needs Node 24. Full details are in [docs/SETUP.md](docs/SETUP.md).
 
 ```bash
-npm run time:arrivals
+npm install                # also runs prisma generate
+cp .env.example .env       # fill in DATABASE_URL and BETTER_AUTH_SECRET
+npm run db:migrate         # creates the tables
+npm run dev                # http://localhost:3000
 ```
 
-## Accounts and saved trips
+Route planning and live arrivals don't touch the database; accounts and saved trips do.
 
-Sign up or log in with an email and password (Better Auth), then press **Save this trip** under a
-planned route. Saved trips are listed under the planner; clicking one fills in both stations and
-plans the route again. A trip also lives in the URL (`/?from=127&to=120`), so it can be bookmarked.
-
-Accounts and saved trips are stored in Postgres through Prisma. A free [Neon](https://neon.tech)
-database works. Set these in `.env` (see `.env.example`):
-
-| Variable | Value |
+| Command | Does |
 |---|---|
-| `DATABASE_URL` | Neon connection string (Dashboard > Connect) |
-| `BETTER_AUTH_SECRET` | Any long random string |
-| `BETTER_AUTH_URL` | `http://localhost:3000` locally, your site URL when deployed |
+| `npm test` | Unit tests (router, heap, legs, feed parsing, cache, input checks, health) |
+| `npm run lint` | ESLint |
+| `npm run build` | Production build |
+| `npm run build:data` | Rebuilds `data/subway.json` from the MTA download |
+| `npm run time:arrivals` | Times ten requests to the arrivals API |
 
-Then create the tables once:
+## Deploying
 
-```bash
-npm run db:migrate
-```
+Step-by-step for Vercel, Neon and Upstash: [docs/DEPLOY.md](docs/DEPLOY.md).
 
-The saved trips API only returns or deletes the logged-in user's own rows. Someone else's trip
-id gets the same 404 as one that doesn't exist.
+## What I'd improve next
+
+- Use the live feeds in the route itself: plan with real departure times instead of average waits.
+- Weekend and late-night schedules, and MTA service alerts on affected legs.
+- Buses, using the MTA bus schedule and Bus Time feeds.
+- A map of the route drawn from the GTFS line shapes.
+- End-to-end tests for sign up, save and reopen a trip.
