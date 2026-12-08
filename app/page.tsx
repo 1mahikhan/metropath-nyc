@@ -103,15 +103,27 @@ export default function Home() {
           {isLoading ? "Finding route…" : "Find Route"}
         </button>
 
-        {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
-        {session && trip && (
+        {error && (
+          <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+        {isLoading && (
+          <div aria-busy="true" className="mt-8 border border-gray-200 rounded-xl p-6 animate-pulse">
+            <p className="text-sm text-gray-500">Finding the fastest route…</p>
+            <div className="h-7 w-32 bg-gray-200 rounded mt-3 mb-5" />
+            <div className="h-4 w-full bg-gray-200 rounded mb-3" />
+            <div className="h-4 w-2/3 bg-gray-200 rounded" />
+          </div>
+        )}
+        {!isLoading && session && trip && (
           <SaveTripButton
             key={trip.from.id + "|" + trip.to.id}
             trip={trip}
             onSaved={() => setSavedVersion((version) => version + 1)}
           />
         )}
-        {trip && <RouteCard trip={trip} />}
+        {!isLoading && trip && <RouteCard trip={trip} />}
         {session && (
           <SavedTrips
             reloadKey={savedVersion}

@@ -15,7 +15,9 @@ export default function StationPicker({ label, placeholder, value, onChange }: S
   const inputId = useId();
   const [text, setText] = useState(value?.name ?? "");
   const [matches, setMatches] = useState<StationOption[]>([]);
+  const [matchesFor, setMatchesFor] = useState("");
   const [isOpen, setIsOpen] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
 
   useEffect(() => {
     const query = text.trim();
@@ -25,11 +27,15 @@ export default function StationPicker({ label, placeholder, value, onChange }: S
     const timer = setTimeout(async () => {
       try {
         const response = await fetch("/api/stations?q=" + encodeURIComponent(query), { signal: controller.signal });
+        if (!response.ok) throw new Error("Station search failed");
         const data = await response.json();
         setMatches(data.stations);
+        setMatchesFor(query);
+        setSearchFailed(false);
         setIsOpen(true);
       } catch {
-        // A newer keystroke cancelled this search.
+        // an aborted search just means a newer keystroke replaced it
+        if (!controller.signal.aborted) setSearchFailed(true);
       }
     }, 150);
 
@@ -41,6 +47,7 @@ export default function StationPicker({ label, placeholder, value, onChange }: S
 
   const isSearching = text.trim() !== "" && text.trim() !== value?.name;
   const showMatches = isOpen && isSearching && matches.length > 0;
+  const showNoMatches = isOpen && isSearching && matches.length === 0 && matchesFor === text.trim();
 
   function choose(station: StationOption) {
     onChange(station);
@@ -83,6 +90,14 @@ export default function StationPicker({ label, placeholder, value, onChange }: S
             </li>
           ))}
         </ul>
+      )}
+      {showNoMatches && (
+        <p className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg px-4 py-2 text-sm text-gray-600">
+          {`No stations match "${matchesFor}"`}
+        </p>
+      )}
+      {searchFailed && isSearching && (
+        <p className="mt-1 text-sm text-red-600">Couldn&apos;t search stations. Check your connection and try again.</p>
       )}
     </div>
   );
