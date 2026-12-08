@@ -34,4 +34,12 @@ describe("planTrip", () => {
   it("rejects an unknown station", () => {
     expect(planTrip("nope", "127")).toEqual({ ok: false, status: 404, error: 'Unknown starting station "nope"' });
   });
+
+  it("rejects a trip that starts and ends at the same station", () => {
+    expect(planTrip("127", "127")).toEqual({
+      ok: false,
+      status: 400,
+      error: "Start and destination are the same station",
+    });
+  });
 });

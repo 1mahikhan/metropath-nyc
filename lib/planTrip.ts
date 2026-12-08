@@ -37,7 +37,7 @@ export interface Trip {
 
 export type PlanResult =
   | { ok: true; trip: Trip }
-  | { ok: false; status: 404; error: string };
+  | { ok: false; status: 400 | 404; error: string };
 
 const toMinutes = (seconds: number) => Math.round(seconds / 60);
 
@@ -52,6 +52,7 @@ export function planTrip(fromId: string, toId: string): PlanResult {
   const toStation = stationsById.get(toId);
   if (!fromStation) return { ok: false, status: 404, error: `Unknown starting station "${fromId}"` };
   if (!toStation) return { ok: false, status: 404, error: `Unknown destination station "${toId}"` };
+  if (fromId === toId) return { ok: false, status: 400, error: "Start and destination are the same station" };
 
   const route = findRoute(graph, fromId, toId, { boardingSeconds: expectedWaitSeconds });
   if (!route) return { ok: false, status: 404, error: "No subway route connects these stations" };
