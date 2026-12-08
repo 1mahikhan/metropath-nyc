@@ -43,14 +43,14 @@ export default function SaveTripButton({ trip, onSaved }: SaveTripButtonProps) {
 
   return (
     <div className="mt-4">
-      <div className="flex gap-2">
+      <div className="flex flex-col sm:flex-row gap-2">
         <input
           type="text"
           placeholder={`${trip.from.name} to ${trip.to.name}`}
           maxLength={MAX_NAME_LENGTH}
           value={name}
           onChange={(event) => setName(event.target.value)}
-          className="flex-1 border border-gray-400 text-black rounded-lg px-3 py-2 text-sm"
+          className="flex-1 min-w-0 border border-gray-400 text-black rounded-lg px-3 py-2 text-sm"
         />
         <button
           onClick={handleSave}

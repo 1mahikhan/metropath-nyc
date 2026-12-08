@@ -73,10 +73,10 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-gray-100 flex justify-center p-6">
-      <div className="w-full max-w-xl bg-white rounded-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-900">MetroPath NYC</h1>
-        <p className="text-gray-600 mt-2 mb-8">The fastest subway route between any two stations.</p>
+    <main className="min-h-screen bg-gray-100 flex justify-center p-3 sm:p-6">
+      <div className="w-full max-w-xl bg-white rounded-xl p-5 sm:p-8">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">MetroPath NYC</h1>
+        <p className="text-gray-600 mt-2 mb-6 sm:mb-8">The fastest subway route between any two stations.</p>
 
         <AccountPanel />
 
@@ -109,7 +109,7 @@ export default function Home() {
           </p>
         )}
         {isLoading && (
-          <div aria-busy="true" className="mt-8 border border-gray-200 rounded-xl p-6 animate-pulse">
+          <div aria-busy="true" className="mt-6 sm:mt-8 border border-gray-200 rounded-xl p-4 sm:p-6 animate-pulse">
             <p className="text-sm text-gray-500">Finding the fastest route…</p>
             <div className="h-7 w-32 bg-gray-200 rounded mt-3 mb-5" />
             <div className="h-4 w-full bg-gray-200 rounded mb-3" />

@@ -3,7 +3,7 @@ import type { Trip } from "@/lib/planTrip";
 
 export default function RouteCard({ trip }: { trip: Trip }) {
   return (
-    <div className="mt-8 border border-gray-200 text-black rounded-xl p-6">
+    <div className="mt-6 sm:mt-8 border border-gray-200 text-black rounded-xl p-4 sm:p-6">
       <h2 className="font-bold">Fastest route</h2>
       <p className="text-2xl font-bold mt-2 mb-5">{trip.totalMinutes} minutes</p>
 
@@ -23,7 +23,7 @@ export default function RouteCard({ trip }: { trip: Trip }) {
               </span>
             )}
 
-            <div>
+            <div className="min-w-0">
               {leg.mode === "subway" ? (
                 <p>
                   Take the <b>{leg.line}</b> from {leg.from} to {leg.to}

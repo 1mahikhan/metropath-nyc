@@ -33,9 +33,9 @@ export default function AccountPanel() {
 
   if (session) {
     return (
-      <div className="mb-6 flex items-center justify-between text-sm text-gray-700">
-        <span>Signed in as {session.user.email}</span>
-        <button onClick={() => authClient.signOut()} className="text-blue-600 hover:underline cursor-pointer">
+      <div className="mb-6 flex items-center justify-between gap-3 text-sm text-gray-700">
+        <span className="min-w-0 truncate">Signed in as {session.user.email}</span>
+        <button onClick={() => authClient.signOut()} className="shrink-0 text-blue-600 hover:underline cursor-pointer">
           Log out
         </button>
       </div>
@@ -80,7 +80,7 @@ export default function AccountPanel() {
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="submit"
           disabled={isSubmitting}

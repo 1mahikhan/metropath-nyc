@@ -68,7 +68,7 @@ export default function SavedTrips({ reloadKey, onOpen }: SavedTripsProps) {
                   event.preventDefault();
                   onOpen(commute);
                 }}
-                className="text-left text-black hover:text-blue-600"
+                className="min-w-0 break-words text-left text-black hover:text-blue-600"
               >
                 <span className="block font-medium">{commute.name}</span>
                 <span className="block text-sm text-gray-500">
@@ -77,7 +77,7 @@ export default function SavedTrips({ reloadKey, onOpen }: SavedTripsProps) {
               </a>
               <button
                 onClick={() => handleDelete(commute.id)}
-                className="text-sm text-gray-500 hover:text-red-600 cursor-pointer"
+                className="shrink-0 text-sm text-gray-500 hover:text-red-600 cursor-pointer"
               >
                 Delete
               </button>
