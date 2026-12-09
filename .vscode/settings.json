@@ -1,0 +1,26 @@
+{
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "editor.tabSize": 2,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "files.eol": "\n",
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
+  "[prisma]": {
+    "editor.defaultFormatter": "Prisma.prisma",
+    "editor.formatOnSave": true
+  },
+  "search.exclude": {
+    "data/raw": true,
+    "data/subway.json": true,
+    "lib/generated": true,
+    ".next": true
+  },
+  "files.watcherExclude": {
+    "**/data/raw/**": true,
+    "**/.next/**": true
+  }
+}
