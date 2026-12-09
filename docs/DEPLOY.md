@@ -21,8 +21,12 @@ Vercel deploys from a GitHub repo, so push this project first.
 
 ## 3. Create the tables
 
-Migrations run once from your laptop, not during the Vercel build, so the build never needs the
-database. Use the **direct** string from step 2.
+On Vercel you don't need to do anything here. Vercel runs the `vercel-build` script instead of
+`build`, and it applies any new migrations before building. It uses `DATABASE_URL_UNPOOLED`
+(which the Neon integration in Vercel's **Storage** tab adds for you) and falls back to
+`DATABASE_URL`. `npm run build` on your laptop still never touches the database.
+
+To create the tables by hand instead, use the **direct** string from step 2.
 
 PowerShell:
 
