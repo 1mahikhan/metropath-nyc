@@ -9,6 +9,29 @@ live feeds. Sign up to save trips you take often and reopen them in one click.
 
 **Live:** _add the Vercel link here after deploying (see [docs/DEPLOY.md](docs/DEPLOY.md))_
 
+## Demo
+
+### Try it in 1 minute
+
+1. Open the live site. No account needed to plan a trip.
+2. Type `Van Cortlandt` in **From** and `Times Sq` in **To**, pick each station and click
+   **Find Route**.
+3. The route card shows each train, the stops, ride time and expected wait, plus the next real
+   trains from the MTA's live feed.
+4. Try a trip with a transfer, like Times Sq-42 St to a station on another line, or open a trip
+   link directly: `/?from=127&to=120` (Times Sq-42 St to 96 St).
+5. Sign up to save a trip and reopen it from your saved trips.
+
+`/api/health` shows whether the database, Redis and MTA feeds are reachable.
+
+### Deploy your own
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2F1mahikhan%2Fmetropath-nyc%2Ftree%2Freal-transit-data)
+
+Route planning and live arrivals work with no settings at all. Accounts and saved trips need
+`DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`, and the cache uses Upstash if its two
+variables are set. [docs/DEPLOY.md](docs/DEPLOY.md) has every step.
+
 ## Features
 
 - Station search as you type, for both ends of the trip
