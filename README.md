@@ -7,7 +7,7 @@ live feeds. Sign up to save trips you take often and reopen them in one click.
 <!-- Screenshot: add docs/screenshot.png and uncomment the line below -->
 <!-- ![MetroPath planning a trip from Van Cortlandt Park to Times Sq](docs/screenshot.png) -->
 
-**Live:** _add the Vercel link here after deploying (see [docs/DEPLOY.md](docs/DEPLOY.md))_
+**Live:** https://metropath-nyc.vercel.app
 
 ## Demo
 
@@ -26,7 +26,7 @@ live feeds. Sign up to save trips you take often and reopen them in one click.
 
 ### Deploy your own
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2F1mahikhan%2Fmetropath-nyc%2Ftree%2Freal-transit-data)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2F1mahikhan%2Fmetropath-nyc)
 
 Route planning and live arrivals work with no settings at all. Accounts and saved trips need
 `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`, and the cache uses Upstash if its two
