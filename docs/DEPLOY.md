@@ -49,6 +49,10 @@ Run it again whenever you add a new migration in `prisma/migrations`.
 2. On the database page, find the **REST API** section and copy `UPSTASH_REDIS_REST_URL` and
    `UPSTASH_REDIS_REST_TOKEN`.
 
+Or, in the Vercel project, open **Storage > Create Storage > Upstash for Redis**. Vercel then adds
+`KV_REST_API_URL` and `KV_REST_API_TOKEN` itself, and the app reads those when the `UPSTASH_*`
+names aren't set.
+
 Redis is optional. Without it, each server instance caches feeds in memory.
 
 ## 5. Auth secret
